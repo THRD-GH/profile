@@ -66,16 +66,19 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .contactblock a:hover { text-decoration: underline; }
 
 /* Display controls: floating pills (language top right, text size bottom right) */
-.langswitch {
+.topcontrols {
   position: fixed;
   top: calc(16px + env(safe-area-inset-top, 0px));
   right: calc(16px + env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 6px; z-index: 20;
+}
+.langswitch {
   display: inline-flex; gap: 2px; align-items: center;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
   background: color-mix(in srgb, var(--accent) 5%, transparent);
   backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-  padding: 4px 6px; z-index: 20;
+  padding: 4px 6px;
 }
 .langswitch button {
   display: inline-flex; align-items: center; justify-content: center;
@@ -217,6 +220,81 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top: 26px; }
+
+/* PDF download: a short pill to the left of the language flags, in the same fixed row */
+.pdflink {
+  display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; height: 30px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  padding: 0 11px;
+  font-size: 12.5px; font-weight: 600; color: var(--accent); text-decoration: none;
+}
+.pdflink svg { width: 13px; height: 13px; flex: none; }
+.pdflink:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+/* The language and PDF pills always float, so they are easy to reach while reading, but in
+   the initial view they must not cover any text (Dan, 2026-12-02). Where the centred page
+   reaches the corner, the page starts below the control row. */
+@media (max-width: 1240px) {
+  .page { padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
+}
+
+/* Print / PDF mode, styled like the Word Master CV: Segoe UI, centred header, uppercase
+   petrol section headings with a rule, bold-italic role lines with grey dates on the right.
+   Turned on by ?pdf=en|de (make-cv-pdf.ps1) and by Ctrl+P (beforeprint). */
+@page { size: A4; margin: 20mm 20mm 18mm; }
+@media print {
+  .topcontrols, .textsize, .expandall { display: none !important; }
+}
+html.pdf { --accent: #1f4e5f; --grey: #595959; --ink: #000; color-scheme: light; }
+html.pdf body {
+  background: #fff; color: #000; padding: 0;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.35;
+}
+html.pdf .page { max-width: none; padding: 0; }
+/* no single word left alone on a paragraph's last line (house widow rule) */
+html.pdf p, html.pdf li, html.pdf .what, html.pdf h3 { text-wrap: pretty; }
+html.pdf .topcontrols, html.pdf .textsize, html.pdf .expandall { display: none !important; }
+html.pdf a { color: inherit; text-decoration: none; }
+html.pdf .masthead { display: block; text-align: center; }
+html.pdf .masthead h1 { font-size: 22pt; font-weight: 700; letter-spacing: 0; line-height: 1.15; }
+html.pdf .masthead .role { font-size: 13pt; font-weight: 400; color: var(--accent); margin: 2pt 0 3pt; }
+html.pdf .masthead .contactblock { text-align: center; font-size: 10pt; line-height: 1.4; color: #000; }
+html.pdf .masthead .contactblock a { display: inline; color: var(--accent); text-decoration: underline; }
+html.pdf .masthead .contactblock .status::before { content: "   |   "; white-space: pre; }
+html.pdf .standfirst { text-align: center; font-size: 10pt; margin: 3pt 0 0; color: var(--grey); }
+html.pdf .standfirst strong { font-weight: 400; }
+html.pdf .headrule { display: none; }
+html.pdf .sec > summary {
+  display: block; background: none; border-radius: 0; padding: 0 0 1pt; margin: 12pt 0 5pt;
+  border-bottom: 0.75pt solid var(--accent); cursor: default;
+  break-after: avoid; page-break-after: avoid;
+}
+html.pdf .sec > summary::before { content: none; }
+html.pdf .sec > summary h2 { font-size: 12pt; letter-spacing: 0; }
+html.pdf .secbody { display: block; padding: 0; }
+html.pdf .secbody > .body { padding: 0; }
+html.pdf .body p { margin: 0 0 4pt; }
+html.pdf .entry > summary {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12pt;
+  padding: 0; margin-top: 7pt; cursor: default; break-after: avoid; page-break-after: avoid;
+}
+html.pdf .entry .what { order: 1; }
+html.pdf .entry .when { order: 2; font-size: 10pt; color: var(--grey); padding: 0; }
+html.pdf .entry .when::before { content: none; }
+html.pdf .entry h3 { font-size: 10.5pt; font-weight: 700; font-style: italic; color: var(--accent); }
+html.pdf .entry .org { color: var(--accent); font-weight: 700; }
+html.pdf .bullets { margin: 2pt 0 0; }
+html.pdf .bullets li { font-size: 10pt; padding-left: 11pt; margin-bottom: 1.5pt; break-inside: avoid; }
+html.pdf .bullets li::before { color: #000; }
+html.pdf .rowline { display: flex; justify-content: space-between; gap: 12pt; font-size: 10pt; margin: 0 0 2.5pt; }
+html.pdf .rowline .what { order: 1; }
+html.pdf .rowline .when { order: 2; font-size: 10pt; color: var(--grey); padding: 0; }
+html.pdf .kvline, html.pdf .certgroup { display: grid; grid-template-columns: 42mm 1fr; margin: 0 0 3pt; font-size: 10pt; }
+html.pdf .kvline .k, html.pdf .certhead { font-weight: 700; font-size: 10pt; margin: 0; }
+html.pdf .certlist { font-size: 10pt; line-height: 1.35; }
+html.pdf footer { font-size: 9pt; margin-top: 12pt; text-align: center; }
 </style>
 </head>
 <body>
@@ -241,12 +319,12 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
     <summary><h2><span class="en">Profile</span><span class="de">Profil</span></h2></summary>
     <div class="secbody">
       <div class="body">
-        <p class="en">Principal Cloud Architect with 25+ years of experience spanning enterprise infrastructure, DevOps transformation, multi-cloud adoption and AI platforms.</p>
+        <p class="en">Principal Cloud Architect with 25+ years in enterprise infrastructure, DevOps transformation, multi-cloud adoption and AI platforms.</p>
         <p class="en">Certified GCP Machine Learning &amp; Data Engineer and Azure Solutions Architect Expert, with hands-on experience architecting AI platforms from data ingestion through to GenAI application deployment.</p>
-        <p class="en">Deep background in regulated environments (banking, life sciences GxP and the public sector) and a proven builder and leader of distributed technical teams. Bridges C-level strategy and complex technical execution.</p>
-        <p class="de">Principal Cloud Architect mit über 25 Jahren Erfahrung in Enterprise-Infrastruktur, DevOps-Transformation, Multi-Cloud-Adoption und AI-Plattformen.</p>
-        <p class="de">Zertifizierter GCP Machine Learning &amp; Data Engineer und Azure Solutions Architect Expert, mit praktischer Erfahrung in der Architektur von AI-Plattformen von der Datenaufnahme bis zum Deployment von GenAI-Anwendungen.</p>
-        <p class="de">Fundierter Hintergrund in regulierten Umgebungen (Banken, Life Sciences GxP und öffentlicher Sektor); erfahren im Aufbau und in der Führung verteilter technischer Teams. Verbindet C-Level-Strategie mit komplexer technischer Umsetzung.</p>
+        <p class="en">Six years inside Credit Suisse under Swiss banking regulation, and project work in life sciences (GxP) and the public sector. Has led distributed onshore and offshore technical teams since 2012, most recently a team of eight EMEA specialists at Cognizant.</p>
+        <p class="de">Principal Cloud Architect mit über 25 Jahren in Enterprise-Infrastruktur, DevOps-Transformation, Multi-Cloud-Adoption und AI-Plattformen.</p>
+        <p class="de">Zertifizierter GCP Machine Learning &amp; Data Engineer und Azure Solutions Architect Expert, mit praktischer Erfahrung in der Architektur von AI-Plattformen von der Datenaufnahme bis zum Deployment von&nbsp;GenAI-Anwendungen.</p>
+        <p class="de">Sechs Jahre bei der Credit Suisse unter Schweizer Bankenregulierung sowie Projekte in Life Sciences (GxP) und im öffentlichen Sektor. Führt seit 2012 verteilte Onshore- und Offshore-Teams, zuletzt ein Team von acht EMEA-Spezialisten bei Cognizant.</p>
       </div>
     </div>
   </details>
@@ -276,7 +354,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">May 2026 – present</span><span class="de">Mai 2026 – heute</span></span>
-          <span class="what"><h3><span class="en">Co-founder</span><span class="de">Mitgründer</span> <span class="org">· DBWarp, Zürich</span></h3></span>
+          <span class="what"><h3><span class="en">Co-founder</span><span class="de">Mitgründer</span><span class="org"> · DBWarp, Zürich</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Swiss database venture (patent-pending): building multi-cloud infrastructure hands-on across Azure, Google Cloud and AWS.</li>
@@ -287,7 +365,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Jul 2025 – Dec 2025</span><span class="de">Juli 2025 – Dez. 2025</span></span>
-          <span class="what"><h3><span class="en">Internal Projects, Enablement &amp; Cloud/AI Community</span><span class="de">Interne Projekte, Enablement &amp; Cloud/AI-Community</span> <span class="org">· Cognizant, Zürich</span></h3></span>
+          <span class="what"><h3><span class="en">Internal Projects, Enablement &amp; Cloud/AI Community</span><span class="de">Interne Projekte, Enablement &amp; Cloud/AI-Community</span><span class="org"> · Cognizant, Zürich</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Delivered internal projects supporting the sales pipeline across cloud and AI offerings.</li>
@@ -300,7 +378,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Jun 2022 – Jun 2025</span><span class="de">Juni 2022 – Juni 2025</span></span>
-          <span class="what"><h3><span class="en">EMEA SME Lead, Google account</span><span class="de">EMEA SME Lead, Google-Account</span> <span class="org">· Cognizant, Zürich</span></h3></span>
+          <span class="what"><h3><span class="en">EMEA SME Lead, Google account</span><span class="de">EMEA SME Lead, Google-Account</span><span class="org"> · Cognizant, Zürich</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Led a team of 8 EMEA specialists within a global team of 24 AI, Cloud and Proposal Specialists supporting around 150 analysts, delivering 1,000+ proposals and 3,000+ pitch responses per year across the full Google Cloud and AI portfolio.</li>
@@ -317,7 +395,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Sep 2020 – Jun 2022</span><span class="de">Sept. 2020 – Juni 2022</span></span>
-          <span class="what"><h3><span class="en">EMEA RFX Specialist, Google account</span><span class="de">EMEA RFX Specialist, Google-Account</span> <span class="org">· Cognizant, Zürich</span></h3></span>
+          <span class="what"><h3><span class="en">EMEA RFX Specialist, Google account</span><span class="de">EMEA RFX Specialist, Google-Account</span><span class="org"> · Cognizant, Zürich</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Owned the end-to-end RFx lifecycle, orchestrating cross-functional teams to on-time submission.</li>
@@ -332,7 +410,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Jul 2020 – Sep 2020</span><span class="de">Juli 2020 – Sept. 2020</span></span>
-          <span class="what"><h3><span class="en">Senior Manager Delivery</span><span class="de">Senior Manager Delivery (intern)</span> <span class="org">· Cognizant, Zürich</span></h3></span>
+          <span class="what"><h3><span class="en">Senior Manager Delivery</span><span class="de">Senior Manager Delivery (intern)</span><span class="org"> · Cognizant, Zürich</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Supported and mentored the internal Google certification programme.</li>
@@ -343,7 +421,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Jan 2020 – Jun 2020</span><span class="de">Jan. 2020 – Juni 2020</span></span>
-          <span class="what"><h3><span class="en">Cloud Architect &amp; DevOps Coach (parallel 50% roles)</span><span class="de">Cloud Architect &amp; DevOps Coach (parallel, je 50%)</span> <span class="org">· Credit Suisse, via Cognizant</span></h3></span>
+          <span class="what"><h3><span class="en">Cloud Architect &amp; DevOps Coach (parallel 50% roles)</span><span class="de">Cloud Architect &amp; DevOps Coach (parallel, je 50%)</span><span class="org"> · Credit Suisse, via Cognizant</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Guided early cloud adoption in the bank's architecture group: AWS/Azure/GCP evaluation, Azure and GCP landing zones, and security, compliance and governance scoping for regulated workloads.</li>
@@ -380,7 +458,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Aug 2014 – Jan 2016</span><span class="de">Aug. 2014 – Jan. 2016</span></span>
-          <span class="what"><h3><span class="en">Batch Engineering / Service Transformation</span><span class="de">Batch Engineering / Service-Transformation</span> <span class="org">· Credit Suisse, via Cognizant</span></h3></span>
+          <span class="what"><h3><span class="en">Batch Engineering / Service Transformation</span><span class="de">Batch Engineering / Service-Transformation</span><span class="org"> · Credit Suisse, via Cognizant</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Transformed the global Batch Hosting service to a 24x7 offshore model (knowledge transfer, training, process standardisation and Control-M implementation) in full compliance with Swiss banking law.</li>
@@ -404,7 +482,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Dec 2012 – Mar 2014</span><span class="de">Dez. 2012 – März 2014</span></span>
-          <span class="what"><h3><span class="en">System Management Lead, M&amp;S account</span><span class="de">System Management Lead, M&amp;S-Account</span> <span class="org">· Cognizant, UK</span></h3></span>
+          <span class="what"><h3><span class="en">System Management Lead, M&amp;S account</span><span class="de">System Management Lead, M&amp;S-Account</span><span class="org"> · Cognizant, UK</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Led systems management across onshore/offshore teams and multiple hosting vendors; produced the technical design for the account rebid.</li>
@@ -417,7 +495,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
       <details class="entry">
         <summary>
           <span class="when"><span class="en">Sep 2008 – Dec 2012</span><span class="de">Sept. 2008 – Dez. 2012</span></span>
-          <span class="what"><h3><span class="en">ESM Specialist, technical lead</span><span class="de">ESM Specialist, Technical Lead</span> <span class="org">· 7 3 Solutions Ltd (Accenture, Computacenter)</span></h3></span>
+          <span class="what"><h3><span class="en">ESM Specialist, technical lead</span><span class="de">ESM Specialist, Technical Lead</span><span class="org"> · 7 3 Solutions Ltd (Accenture, Computacenter)</span></h3></span>
         </summary>
         <ul class="bullets">
           <li class="en">Technical lead for Accenture's global systems-management service: consolidated monitoring for 50+ clients and 100,000+ monitored elements onto a single platform.</li>
@@ -504,11 +582,14 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
   </details>
 
   <footer>
-    <span class="en">References and further details available on request · Last updated November 2026</span>
-    <span class="de">Referenzen und weitere Unterlagen auf Anfrage · Stand: November 2026</span>
+    <span class="en">References and further details available on request · Last updated December 2026</span>
+    <span class="de">Referenzen und weitere Unterlagen auf Anfrage · Stand: Dezember 2026</span>
   </footer>
 </div>
 
+<div class="topcontrols">
+<a class="pdflink en" href="Daniel-Thrippleton-CV.pdf" download="Daniel Thrippleton CV 2026-12.pdf" data-goatcounter-click="pdf-en" title="Download this CV as a PDF" aria-label="Download this CV as a PDF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 12v2h12v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF</a>
+<a class="pdflink de" href="Daniel-Thrippleton-Lebenslauf.pdf" download="Daniel Thrippleton Lebenslauf 2026-12.pdf" data-goatcounter-click="pdf-de" title="Diesen Lebenslauf als PDF herunterladen" aria-label="Diesen Lebenslauf als PDF herunterladen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 12v2h12v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF</a>
 <div class="langswitch" role="group" aria-label="Language">
   <button type="button" id="lang-en" data-lang="en" aria-label="English" title="English">
     <svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukt"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>
@@ -516,6 +597,7 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
   <button type="button" id="lang-de" data-lang="de" aria-label="Deutsch" title="Deutsch">
     <svg viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#DA291C"/><rect x="26.5" y="5" width="7" height="20" fill="#fff"/><rect x="20" y="11.5" width="20" height="7" fill="#fff"/></svg>
   </button>
+</div>
 </div>
 
 <div class="textsize" role="group" aria-label="Text size">
@@ -533,6 +615,44 @@ footer { font-size: calc(12.5px * var(--fs, 1)); color: var(--grey); margin-top:
     buttons.forEach(function (b) { b.classList.toggle("active", b.dataset.lang === lang); });
     try { localStorage.setItem("cv-lang", lang); } catch (e) {}
   }
+  // PDF mode (?pdf=en|de, used by make-cv-pdf.ps1): Master-CV print styling, every section
+  // and role open, the language fixed, nothing saved to localStorage.
+  var pdfLang = new URLSearchParams(location.search).get("pdf");
+  // Footer date = the day the PDF was built, ISO 8601 (make-cv-pdf.ps1 passes ?d=YYYY-MM-DD).
+  var built = new URLSearchParams(location.search).get("d") || new Date().toISOString().slice(0, 10);
+  // Footer: URL left, name with the build date centred, page count right (Dan, 2026-12-02).
+  var FOOT_URL = "https://profile.no73.com/dan";
+  var FOOT_NAME = "Daniel Thrippleton (PDF " + built + ")";
+  var PAGE = { en: ["Page ", " of "], de: ["Seite ", " von "] };
+  function pdfMode(on, l) {
+    html.classList.toggle("pdf", on);
+    if (on) {
+      document.querySelectorAll("details").forEach(function (d) {
+        if (!d.open) { d.dataset.wasClosed = "1"; d.open = true; }
+      });
+      var s = document.getElementById("pdf-page");
+      if (!s) { s = document.createElement("style"); s.id = "pdf-page"; document.head.appendChild(s); }
+      var box = 'font-family: "Segoe UI", Arial, sans-serif; font-size: 7.5pt; color: #595959;';
+      s.textContent = '@page { @bottom-left { content: "' + FOOT_URL + '"; ' + box + ' text-align: left; } ' +
+        '@bottom-center { content: "' + FOOT_NAME + '"; ' + box + ' text-align: center; } ' +
+        '@bottom-right { content: "' + PAGE[l][0] + '" counter(page) "' + PAGE[l][1] + '" counter(pages); ' + box + ' text-align: right; } }';
+    } else {
+      document.querySelectorAll('details[data-was-closed="1"]').forEach(function (d) {
+        d.open = false; delete d.dataset.wasClosed;
+      });
+    }
+  }
+  if (pdfLang === "en" || pdfLang === "de") {
+    document.title = pdfLang === "de" ? "Daniel Thrippleton, Lebenslauf" : "Daniel Thrippleton, CV";
+    html.setAttribute("data-lang", pdfLang);
+    html.lang = pdfLang;
+    pdfMode(true, pdfLang);
+    return;
+  }
+  // Ctrl+P on the live page prints the same Master-CV layout in the current language.
+  window.addEventListener("beforeprint", function () { pdfMode(true, html.getAttribute("data-lang") || "en"); });
+  window.addEventListener("afterprint", function () { pdfMode(false); });
+
   var lang = null;
   try { lang = localStorage.getItem("cv-lang"); } catch (e) {}
   if (lang !== "de" && lang !== "en") {
