@@ -25,9 +25,10 @@
   --date-w: 128px;
   --gutter-gap: 20px;
   --gutter: calc(26px + var(--date-w) * var(--fs, 1));
-  /* floating pills (language, PDF, text size) */
+  /* floating pills (language, PDF, text size); outline 4:1 against the page (WCAG 3:1),
+     the same strength as in dark mode */
   --pill-bg: color-mix(in srgb, var(--accent) 5%, transparent);
-  --pill-border: color-mix(in srgb, var(--accent) 16%, transparent);
+  --pill-border: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
